@@ -1,0 +1,13 @@
+services:
+  poste:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3025:3025"   # put an HTTPS reverse proxy (Caddy, nginx) in front
+      # - "25:2525"             # to receive mail: uncomment, and set INBOUND_PORT=2525 and INBOUND_DOMAINS in .env
+    volumes: ["data:/data"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+volumes:
+  data:

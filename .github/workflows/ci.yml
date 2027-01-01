@@ -1,0 +1,27 @@
+name: tests
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: "24"}
+      - run: npm ci
+      - run: npm test
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./install.sh http://127.0.0.1:3025 smtp.example.com
+      - name: The service answers, with the key only
+        run: |
+          for i in $(seq 20); do curl -fs http://127.0.0.1:3025/health && break; sleep 1; done
+          KEY=$(sed -n 's/^POSTE_KEYS=//p' .env)
+          curl -fsS http://127.0.0.1:3025/stats -H "Authorization: Bearer $KEY"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3025/stats)" = 401
